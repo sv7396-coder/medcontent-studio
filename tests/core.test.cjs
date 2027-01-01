@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const core=Function(html.match(/<script id="core">([\s\S]*?)<\/script>/)[1]+';return Core;')();
+const p=core.fresh();assert.equal(core.duration(p),30);assert.equal(core.wordCount(p),0);
+p.segments[0].text='Первый блок';p.segments[2].text='Третий блок';assert.equal(core.wordCount(p),4);
+assert.equal(core.toSrt(p),'1\n00:00:00,000 --> 00:00:03,000\nПервый блок\n\n2\n00:00:08,000 --> 00:00:23,000\nТретий блок\n');
+assert.equal(core.timestamp(3661005),'01:01:01,005');
+assert.equal(core.sourceLink('javascript:alert(1)'),null);assert.equal(core.sourceLink('http://example.org'),null);
+assert.equal(core.sourceLink('10.1234/abc'),'https://doi.org/10.1234/abc');
+assert.throws(()=>core.normalize({version:2}));p.segments[1].seconds=-1;assert.equal(core.normalize(p).segments[1].seconds,1);
+assert.deepEqual(core.normalize(core.fresh()),core.fresh());console.log('10 checks passed');
