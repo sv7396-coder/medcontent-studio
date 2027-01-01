@@ -10,3 +10,16 @@ assert.equal(core.sourceLink('javascript:alert(1)'),null);assert.equal(core.sour
 assert.equal(core.sourceLink('10.1234/abc'),'https://doi.org/10.1234/abc');
 assert.throws(()=>core.normalize({version:2}));p.segments[1].seconds=-1;assert.equal(core.normalize(p).segments[1].seconds,1);
 assert.deepEqual(core.normalize(core.fresh()),core.fresh());console.log('10 checks passed');
+p.segments[1].seconds=5;
+assert.equal(core.cueAt(p, 0).text,'Первый блок');
+assert.equal(core.cueAt(p,3000).name,'Контекст');
+assert.equal(core.cueAt(p,8000).text,'Третий блок');
+assert.equal(core.cueAt(p,30000),null);
+assert.equal(core.cueAt(p,-1),null);
+assert.match(core.toVtt(p),/^WEBVTT\n\n00:00:00\.000 --> 00:00:03\.000/);
+p.segments[0].text='A & <B>';
+assert.match(core.toVtt(p),/A &amp; &lt;B&gt;/);
+assert.ok(core.wordCount(core.demo())>0);
+assert.deepEqual(core.normalize(core.demo()),core.demo());
+assert.notEqual(core.demo(),core.demo());
+console.log('10 additional checks passed');
